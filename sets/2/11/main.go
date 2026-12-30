@@ -20,16 +20,17 @@ func makeOracle(keySize int) Ch11Oracle {
 func (o Ch11Oracle) encrypt(plaintext []byte) []byte {
 	const bs = 16
 
-	appendRandBytes := func(buf []byte) {
+	appendRandBytes := func(buf []byte) []byte {
 		for range randx.RandRange(5, 11) {
 			buf = append(buf, randx.RandByte())
 		}
+		return buf
 	}
 
 	var buf []byte
-	appendRandBytes(buf)
+	buf = appendRandBytes(buf)
 	buf = append(buf, plaintext...)
-	appendRandBytes(buf)
+	buf = appendRandBytes(buf)
 	buf = cipherx.AddPkcs7Padding(buf, bs)
 
 	key := randx.RandBytes(o.keySize)
