@@ -48,8 +48,8 @@ If we break this down by block, we see that
 ```math
 \begin{align*}
 C_1 &= E_\text{AES}(P_1, k) \oplus k \\
-C_2 &= E_\text{AES}(P_1, k) \oplus C_1 \\
-C_3 &= E_\text{AES}(P_1, k) \oplus C_2
+C_2 &= E_\text{AES}(P_2, k) \oplus C_1 \\
+C_3 &= E_\text{AES}(P_3, k) \oplus C_2
 \end{align*}
 ```
 
