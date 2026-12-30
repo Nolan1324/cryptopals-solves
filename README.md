@@ -54,3 +54,4 @@ Set 5
 
 33. [Implement Diffie-Hellman](sets/5/33)
 34. [Implement a MITM key-fixing attack on Diffie-Hellman with parameter injection](sets/5/34)
+35. [Implement DH with negotiated groups, and break with malicious "g" parameters](sets/5/35)
