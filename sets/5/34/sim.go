@@ -54,7 +54,8 @@ func (s Simulation) AttackerChannels() mitm.AttackerChannels[Message] {
 	return s.sim.AttackerChannels()
 }
 
-// RunClientA runs the logic for client A talking to client B
+// RunClientA runs the logic for client A talking to client B,
+// and then returns the message client A recieved and decrypted from client B.
 func (s Simulation) RunClientA(messageToSend []byte) (messageReceived []byte) {
 	send, recv := s.sim.ClientAChannels()
 	defer close(send)
@@ -84,7 +85,14 @@ func runClientAKeyExchange(send chan<- Message, recv <-chan Message) dh.SharedKe
 	return dhClient.SharedKey(response.PublicKey)
 }
 
-func runClientAEncryptedConversation(send chan<- Message, recv <-chan Message, sharedKey dh.SharedKey, messageToSend []byte) []byte {
+// runClientAEncryptedConversation runs the client A encrypted conversation with client B,
+// and then returns the message client A recieved and decrypted from client B.
+func runClientAEncryptedConversation(
+	send chan<- Message,
+	recv <-chan Message,
+	sharedKey dh.SharedKey,
+	messageToSend []byte,
+) []byte {
 	log.Println("Client A sending encrypted message")
 	send <- EncryptMessage(sharedKey, messageToSend)
 	log.Println("Client A reading encrypted response")
@@ -95,7 +103,7 @@ func runClientAEncryptedConversation(send chan<- Message, recv <-chan Message, s
 	msg := DecryptMessage(sharedKey, encMsg)
 	// Client B should have sent back the same message
 	log.Printf("Client A got message: %s\n", msg)
-	return messageToSend
+	return msg
 }
 
 func runClientBKeyExchange(send chan<- Message, recv <-chan Message) dh.SharedKey {
@@ -111,7 +119,11 @@ func runClientBKeyExchange(send chan<- Message, recv <-chan Message) dh.SharedKe
 	return sharedKey
 }
 
-func runClientBEncryptedConversation(send chan<- Message, recv <-chan Message, sharedKey dh.SharedKey) {
+func runClientBEncryptedConversation(
+	send chan<- Message,
+	recv <-chan Message,
+	sharedKey dh.SharedKey,
+) {
 	log.Println("Client B reading encrypted message")
 	encMsg, ok := (<-recv).(EncryptedMessage)
 	if !ok {
